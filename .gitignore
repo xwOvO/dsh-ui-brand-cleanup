@@ -1,0 +1,10 @@
+# Runtime diagnostics produced by the window-resize helper
+window-resize.log
+
+# Dependencies and local tooling
+node_modules/
+npm-debug.log*
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db

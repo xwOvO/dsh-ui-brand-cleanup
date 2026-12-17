@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "UI CLI theme",
+    "description": "Minimal command-line theme in the Git Bash ANSI palette: pure black canvas, green prompt accents, magenta version tag, yellow paths and cyan highlights; monospace compact typography, header workspace/conversation switching and new-workspace opening without the sidebar, a default 960x608 window (the app's minimum height) on a 1920x1080 screen, brand cleanup and running version in the badge."
+  }
+}

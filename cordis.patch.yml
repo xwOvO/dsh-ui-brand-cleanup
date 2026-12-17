@@ -1,0 +1,3 @@
+- insert:
+    - id: ui-brand-cleanup
+      name: '@local/dsh-ui-brand-cleanup'
