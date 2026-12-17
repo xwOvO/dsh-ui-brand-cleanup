@@ -943,6 +943,52 @@ html[data-platform="darwin"] :is([class$="_header"], [class*="_header "]):has(.u
   padding-inline-start: 0 !important;
 }
 
+/* Use the same compact, icon-only navigation as Windows Desktop. macOS keeps
+   the conversation-header seat because its traffic lights and shell.leading
+   controls own the caption band, but the controls themselves match. They are
+   also hidden while the sidebar is open, as on Windows. */
+html[data-platform="darwin"] body .ubc-headerBar {
+  gap: 8px;
+  height: 28px;
+}
+html[data-platform="darwin"] body .ubc-headerBar .ubc-divider { margin: 0; }
+html[data-platform="darwin"] body .ubc-headerBar .ubc-trigger,
+html[data-platform="darwin"] body .ubc-headerBar .ubc-new {
+  width: 28px;
+  height: 28px;
+  max-width: none;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  justify-content: center;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px !important;
+}
+html[data-platform="darwin"] body .ubc-headerBar .ubc-trigger:hover,
+html[data-platform="darwin"] body .ubc-headerBar .ubc-new:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+html[data-platform="darwin"] body .ubc-headerBar .ubc-trigger[aria-expanded="true"] {
+  border-color: transparent;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+html[data-platform="darwin"] body .ubc-headerBar .ubc-new:disabled {
+  background: transparent;
+  color: #5d6d65;
+}
+html[data-platform="darwin"] body .ubc-headerBar .ubc-icon {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+html[data-platform="darwin"]:not(:has([data-sidebar-collapsed='true'])) .ubc-headerBar {
+  display: none !important;
+}
+
 /* Windows Desktop puts the sidebar toggle and New Session controls in the
    native caption row. The same navigation is mounted there through the
    frame-wide overlay layer, fixed beside those controls; the header copy is
@@ -1585,7 +1631,8 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
         ? workspaceLabel(activeWorkspace, t)
         : t('nav.workspaces');
       const caption = placement === 'caption';
-      const iconSize = caption ? 16 : 14;
+      const compact = caption || document.documentElement.dataset.platform === 'darwin';
+      const iconSize = compact ? 16 : 14;
       const menuLabel = menu === 'workspace' ? t('nav.workspaces') : t('nav.conversations');
       const newWorkspaceLabel = busy === 'picking'
         ? t('nav.picking')
@@ -1611,8 +1658,8 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
             onClick: () => { toggleMenu('conversation'); },
           },
             h('span', { className: 'ubc-icon' }, h(ChatGlyph, { size: iconSize })),
-            !caption && h('span', { className: 'ubc-triggerText' }, t('nav.conversations')),
-            !caption && h('span', { className: 'ubc-chevron' }, h(ChevronGlyph)),
+            !compact && h('span', { className: 'ubc-triggerText' }, t('nav.conversations')),
+            !compact && h('span', { className: 'ubc-chevron' }, h(ChevronGlyph)),
           ),
           h('span', { className: 'ubc-divider', 'aria-hidden': 'true' }),
           h('button', {
@@ -1630,8 +1677,8 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
             onClick: () => { toggleMenu('workspace'); },
           },
             h('span', { className: 'ubc-icon' }, h(FolderGlyph, { size: iconSize })),
-            !caption && h('span', { className: 'ubc-triggerText' }, activeWorkspaceTitle),
-            !caption && h('span', { className: 'ubc-chevron' }, h(ChevronGlyph)),
+            !compact && h('span', { className: 'ubc-triggerText' }, activeWorkspaceTitle),
+            !compact && h('span', { className: 'ubc-chevron' }, h(ChevronGlyph)),
           ),
           h('button', {
             ref: newWorkspaceButtonRef,
@@ -1647,7 +1694,7 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
             onClick: () => { void addWorkspace(); },
           },
             h('span', { className: 'ubc-icon' }, h(ProjectAddGlyph, { size: iconSize })),
-            !caption && h('span', { className: 'ubc-buttonText' }, newWorkspaceLabel),
+            !compact && h('span', { className: 'ubc-buttonText' }, newWorkspaceLabel),
           ),
         ),
         menu !== null && h(Portal, null,
