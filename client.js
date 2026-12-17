@@ -988,6 +988,12 @@ html[data-platform="darwin"] body .ubc-headerBar .ubc-icon {
 html[data-platform="darwin"]:not(:has([data-sidebar-collapsed='true'])) .ubc-headerBar {
   display: none !important;
 }
+/* DSH's macOS shell.leading seat sits at top 11 (28px controls, centre 25).
+   The generic header padding is 4; restore the top inset so our borderless
+   28px controls and the conversation title share that centre line. */
+html[data-platform="darwin"] body :is([class$="_header"], [class*="_header "]):has(.ubc-headerBar) {
+  padding-top: 11px !important;
+}
 
 /* Windows Desktop puts the sidebar toggle and New Session controls in the
    native caption row. The same navigation is mounted there through the
