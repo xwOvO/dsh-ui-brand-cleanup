@@ -1731,6 +1731,55 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
       return formatWorkingSeconds(hours * 3600 + minutes * 60 + seconds);
     }
 
+    // DSH Desktop opens at 1280 x 820. Request the compact default once per
+    // window through the renderer APIs Electron maps to BrowserWindow: the same
+    // code resizes on Windows and macOS and leaves the minimum-size constraint
+    // in place. `data-platform` is written by the Desktop preload only, so an
+    // ordinary browser session is left alone.
+    //
+    // This shell treats resizeTo() in content-area terms and moveTo() grows the
+    // window by its frame, so work in frame-adjusted sizes and resize after
+    // moving. That still leaves the outer window at the old 960 x 608 bounds.
+    const COMPACT_WINDOW_WIDTH = 960;
+    const COMPACT_WINDOW_HEIGHT = 608;
+    const COMPACT_WINDOW_KEY = 'ui-brand-cleanup: window sized';
+    let compactWindowHandled = false;
+
+    function applyCompactWindowSize() {
+      if (compactWindowHandled) return;
+      compactWindowHandled = true;
+
+      const root = document.documentElement;
+      const platform = root.dataset.platform;
+      if (platform !== 'win32' && platform !== 'darwin') return;
+      if (root.dataset.fullscreen === 'true' || document.fullscreenElement) return;
+
+      try {
+        if (window.sessionStorage.getItem(COMPACT_WINDOW_KEY) === '1') return;
+      } catch {
+        // Storage may be unavailable; the in-memory guard still applies for
+        // this module instance, and the page still works without the resize.
+      }
+
+      const frameWidth = Math.max(0, window.outerWidth - window.innerWidth);
+      const frameHeight = Math.max(0, window.outerHeight - window.innerHeight);
+      const contentWidth = Math.max(1, COMPACT_WINDOW_WIDTH - frameWidth);
+      const contentHeight = Math.max(1, COMPACT_WINDOW_HEIGHT - frameHeight);
+      const area = window.screen;
+      if (Number.isFinite(area.availLeft) && Number.isFinite(area.availTop)) {
+        window.moveTo(
+          Math.round(area.availLeft + (area.availWidth - COMPACT_WINDOW_WIDTH) / 2 + frameWidth),
+          Math.round(area.availTop + (area.availHeight - COMPACT_WINDOW_HEIGHT) / 2),
+        );
+      }
+      window.resizeTo(contentWidth, contentHeight);
+      try {
+        window.sessionStorage.setItem(COMPACT_WINDOW_KEY, '1');
+      } catch {
+        // The resize itself is already done; remembering it is best effort.
+      }
+    }
+
     const BRAND_SLOTS = [
       'sidebar.brand.mark',
       'sidebar.brand.name',
@@ -1740,6 +1789,12 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
     return {
       inject: ['slots', 'locale', 'layout', 'uiWorkspace', 'workspaces'],
       apply(ctx) {
+        try {
+          applyCompactWindowSize();
+        } catch (error) {
+          console.warn('ui-brand-cleanup: could not size the desktop window', error);
+        }
+
         ctx.effect(
           () => ctx.locale.register(NAV_NS, { zh: NAV_ZH, en: NAV_EN }),
           'ui-brand-cleanup: navigation dictionaries',
