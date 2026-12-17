@@ -128,4 +128,6 @@ Runtime diagnostics such as `window-resize.log`, dependencies and OS metadata ar
 
 ## License
 
-No license has been declared for this repository. `package.json` is marked `UNLICENSED`, so all rights are reserved by the repository owner. If you want to reuse the code, contact the owner first.
+[MIT](LICENSE) © 2026 xwOvO
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for the full text.
