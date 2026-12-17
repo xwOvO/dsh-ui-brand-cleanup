@@ -625,8 +625,8 @@ html body [class*="_surface"][class*="_material"] {
 }
 
 /* ------------------------------------------------------------
-   Header navigation: workspace switcher, conversation switcher
-   and the new-workspace action, available without the sidebar.
+   Header navigation: conversation switcher, workspace switcher
+   and the new-workspace action, grouped for quick access.
    ------------------------------------------------------------ */
 html body .ubc-bar {
   display: flex;
@@ -647,6 +647,13 @@ html body .ubc-bar::after {
   height: 14px;
   margin-left: 6px;
   background: #2f4039;
+}
+html body .ubc-divider {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  margin: 0 5px;
+  background: #40544c;
 }
 html body .ubc-trigger,
 html body .ubc-new {
@@ -938,6 +945,9 @@ html[data-windows-titlebar] .ubc-captionBar {
   -webkit-app-region: no-drag;
 }
 html[data-windows-titlebar] .ubc-captionBar::after { display: none; }
+html[data-windows-titlebar] .ubc-captionBar .ubc-divider {
+  margin: 0;
+}
 html[data-windows-titlebar] .ubc-captionBar .ubc-trigger,
 html[data-windows-titlebar] .ubc-captionBar .ubc-new {
   width: 28px;
@@ -1575,6 +1585,21 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
           'aria-label': t('nav.navigation'),
         },
           h('button', {
+            ref: conversationButtonRef,
+            type: 'button',
+            className: 'ubc-trigger ubc-triggerConversation',
+            'aria-haspopup': 'dialog',
+            'aria-expanded': menu === 'conversation' ? 'true' : 'false',
+            'aria-label': t('nav.switchConversation'),
+            title: t('nav.switchConversation'),
+            onClick: () => { toggleMenu('conversation'); },
+          },
+            h('span', { className: 'ubc-icon' }, h(ChatGlyph, { size: iconSize })),
+            !caption && h('span', { className: 'ubc-triggerText' }, t('nav.conversations')),
+            !caption && h('span', { className: 'ubc-chevron' }, h(ChevronGlyph)),
+          ),
+          h('span', { className: 'ubc-divider', 'aria-hidden': 'true' }),
+          h('button', {
             ref: workspaceButtonRef,
             type: 'button',
             className: 'ubc-trigger ubc-triggerWorkspace',
@@ -1590,20 +1615,6 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
           },
             h('span', { className: 'ubc-icon' }, h(FolderGlyph, { size: iconSize })),
             !caption && h('span', { className: 'ubc-triggerText' }, activeWorkspaceTitle),
-            !caption && h('span', { className: 'ubc-chevron' }, h(ChevronGlyph)),
-          ),
-          h('button', {
-            ref: conversationButtonRef,
-            type: 'button',
-            className: 'ubc-trigger ubc-triggerConversation',
-            'aria-haspopup': 'dialog',
-            'aria-expanded': menu === 'conversation' ? 'true' : 'false',
-            'aria-label': t('nav.switchConversation'),
-            title: t('nav.switchConversation'),
-            onClick: () => { toggleMenu('conversation'); },
-          },
-            h('span', { className: 'ubc-icon' }, h(ChatGlyph, { size: iconSize })),
-            !caption && h('span', { className: 'ubc-triggerText' }, t('nav.conversations')),
             !caption && h('span', { className: 'ubc-chevron' }, h(ChevronGlyph)),
           ),
           h('button', {
