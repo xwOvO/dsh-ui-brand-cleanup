@@ -1,9 +1,21 @@
 {
   "name": "@local/dsh-ui-brand-cleanup",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "private": true,
   "type": "module",
-  "description": "Minimal command-line inspired theme for DeepSeek Harness with compact typography, flat surfaces, header workspace/conversation navigation without the sidebar, a smaller default window, and the running version in place of the preview badge.",
+  "description": "Low-glare CLI theme for DeepSeek Harness with pine-charcoal surfaces, muted sage accents, compact monospace typography, sidebar-free workspace and conversation navigation, and a smaller default window.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xwOvO/dsh-ui-brand-cleanup.git"
+  },
+  "homepage": "https://github.com/xwOvO/dsh-ui-brand-cleanup#readme",
+  "bugs": {
+    "url": "https://github.com/xwOvO/dsh-ui-brand-cleanup/issues"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node scripts/check-contrast.mjs"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
