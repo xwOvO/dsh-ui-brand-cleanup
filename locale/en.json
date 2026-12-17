@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "UI CLI theme",
-    "description": "Low-glare command-line theme with pine-charcoal surfaces, muted sage accents, sand paths, aqua highlights and a mauve version tag; compact monospace typography, sidebar-free workspace and conversation navigation, a default 960x608 window (the app's minimum height on a 1920x1080 screen), brand cleanup and the running version in the badge."
+    "description": "A compact terminal-style dark theme for DeepSeek Harness."
   }
 }

@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-ui-brand-cleanup",
-  "version": "1.2.10",
+  "version": "1.2.11",
   "private": true,
   "type": "module",
-  "description": "Low-glare CLI theme for DeepSeek Harness with pine-charcoal surfaces, muted sage accents, compact monospace typography, sidebar-free workspace and conversation navigation, and a smaller default window.",
+  "description": "紧凑终端风格的 DeepSeek Harness 暗色主题。",
   "license": "MIT",
   "repository": {
     "type": "git",
