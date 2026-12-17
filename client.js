@@ -927,6 +927,22 @@ html body .ubc-errorMark {
   html body .ubc-bar::after { display: none; }
 }
 
+/* macOS Desktop hides the sidebar column entirely when it collapses and
+   mounts its reopen / New Session seat in the frame's top-left band, measured
+   by --dsh-frame-leading-clearance. The header nav shares that header, so
+   move it past the band and drop the title row's own clearance pad (the pad
+   would otherwise stack after our nav and squeeze the title out). The
+   header's inline padding already supplies 12px of that distance; removing
+   the bar's trailing divider and padding return the room that offset costs. */
+html[data-platform="darwin"] body .ubc-headerBar {
+  margin-left: max(0px, calc(var(--dsh-frame-leading-clearance, 0px) - 12px));
+  padding-right: 0;
+}
+html[data-platform="darwin"] body .ubc-headerBar::after { display: none; }
+html[data-platform="darwin"] :is([class$="_header"], [class*="_header "]):has(.ubc-headerBar) [class*="_titleRow"] {
+  padding-inline-start: 0 !important;
+}
+
 /* Windows Desktop puts the sidebar toggle and New Session controls in the
    native caption row. The same navigation is mounted there through the
    frame-wide overlay layer, fixed beside those controls; the header copy is
