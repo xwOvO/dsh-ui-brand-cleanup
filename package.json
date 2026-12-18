@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-ui-brand-cleanup",
-  "version": "1.2.11",
+  "version": "1.2.12",
   "private": true,
   "type": "module",
   "description": "紧凑终端风格的 DeepSeek Harness 暗色主题。",
@@ -42,6 +42,7 @@
         "@deepseek-ai/dsh-client-ui-sidebar",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-session-status",
         "@deepseek-ai/dsh-client-ui-workspace",
         "@deepseek-ai/dsh-client-ui-conversation"
       ]

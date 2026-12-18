@@ -238,6 +238,16 @@ html body *::after {
   backdrop-filter: none !important;
 }
 
+/* StateDot's ongoing loader is a functional ring, not container chrome. Keep
+   the circular geometry that the flat terminal reset above would square off. */
+html body [data-state="ongoing"] [class*="_spinnerTrack"],
+html body [data-state="ongoing"] [class*="_spinnerArc"],
+html body [class*="_dot"][data-state]::after,
+html body [class*="_step"][data-state] {
+  border-radius: 50% !important;
+  corner-shape: round !important;
+}
+
 html body button,
 html body input,
 html body select,
@@ -421,7 +431,9 @@ html body [class*="_root"]:has(> [class*="_logoRow"]) [class*="_footerActions"] 
    ------------------------------------------------------------ */
 html body :is([class$="_header"], [class*="_header "]):has([class*="_headerCorner"]) {
   min-height: 46px !important;
-  padding: 4px 14px 4px 12px !important;
+  /* The corner seat pulls 16px back into the trailing padding. 22px leaves
+     the right-sidebar opener a small, deliberate gap from the window edge. */
+  padding: 4px 22px 4px 12px !important;
   border-bottom: 1px solid #293631 !important;
 }
 html body :is([class$="_header"], [class*="_header "]):has([class*="_headerCorner"])[class*="_headerBlank"] {
@@ -896,7 +908,28 @@ html body .ubc-rowMeta {
   white-space: nowrap;
 }
 html body .ubc-row[data-active="true"] .ubc-rowMeta { color: #9caaa3; }
-html body .ubc-running { color: var(--term-accent) !important; }
+html body .ubc-running {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: var(--term-accent) !important;
+}
+html body .ubc-loader {
+  display: block;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  animation: ubc-loader-spin 1.5s linear infinite;
+}
+@keyframes ubc-loader-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .ubc-loader { animation: none !important; }
+}
 html body .ubc-empty {
   padding: 18px 10px;
   color: #8fa098;
@@ -1052,6 +1085,19 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-icon {
 html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-captionBar {
   display: none !important;
 }
+
+/* The two global panel shortcuts appended to the compact top bar. */
+html body .ubc-panelButton[aria-current="page"] {
+  border-color: #4c6d5c;
+  background: rgba(155, 201, 174, 0.09);
+  color: #e4ece7;
+}
+html[data-platform="darwin"] body .ubc-headerBar .ubc-panelButton[aria-current="page"],
+html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"] {
+  border-color: transparent;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
 `;
 
     function EmptyBrand() {
@@ -1062,7 +1108,7 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
     const NAV_NS = 'ui-brand-cleanup';
     const NAV_ZH = {
       'workspace.defaultName': '默认工作区',
-      'nav.navigation': '工作区与对话导航',
+      'nav.navigation': '工作区、对话与面板导航',
       'nav.workspaces': '工作区',
       'nav.switchWorkspace': '切换工作区',
       'nav.conversations': '对话',
@@ -1083,12 +1129,14 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
       'nav.conversationCount': '{count} 个对话',
       'nav.sessionCount': '{count} 个对话',
       'nav.running': '正在运行',
+      'nav.automation': '自动化任务',
+      'nav.plugins': '插件',
       'nav.error': '操作失败：{message}',
       'nav.disabled': '当前权限不允许',
     };
     const NAV_EN = {
       'workspace.defaultName': 'Default Workspace',
-      'nav.navigation': 'Workspace and conversation navigation',
+      'nav.navigation': 'Workspace, conversation, and panel navigation',
       'nav.workspaces': 'Workspace',
       'nav.switchWorkspace': 'Switch workspace',
       'nav.conversations': 'Chats',
@@ -1109,6 +1157,8 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
       'nav.conversationCount': '{count} conversations',
       'nav.sessionCount': '{count} chats',
       'nav.running': 'Running',
+      'nav.automation': 'Automation tasks',
+      'nav.plugins': 'Plugins',
       'nav.error': 'Action failed: {message}',
       'nav.disabled': 'Unavailable with the current access',
     };
@@ -1214,6 +1264,89 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
       );
     }
 
+    function AutomationGlyph({ size = 14 } = {}) {
+      return h('svg', {
+        viewBox: '0 0 16 16',
+        width: size,
+        height: size,
+        fill: 'none',
+        strokeWidth: 1,
+        'aria-hidden': true,
+        focusable: 'false',
+      },
+        h('circle', {
+          cx: 8,
+          cy: 8,
+          r: 6.5,
+          stroke: 'currentColor',
+          vectorEffect: 'non-scaling-stroke',
+        }),
+        h('path', {
+          d: 'M8 4V8.5L11 10',
+          stroke: 'currentColor',
+          vectorEffect: 'non-scaling-stroke',
+        }),
+      );
+    }
+
+    function PluginsGlyph({ size = 14 } = {}) {
+      return h('svg', {
+        viewBox: '0 0 16 16',
+        width: size,
+        height: size,
+        fill: 'none',
+        strokeWidth: 1,
+        'aria-hidden': true,
+        focusable: 'false',
+      },
+        h('path', {
+          d: 'M7.84457 5.06199C11.6605 4.93876 14.7962 6.14848 14.8484 7.76397C14.8875 8.97461 13.1838 10.0696 10.7215 10.5942',
+          stroke: 'currentColor',
+          vectorEffect: 'non-scaling-stroke',
+        }),
+        h('path', {
+          d: 'M5.12742 8.07731C5.00419 4.26138 6.21391 1.12568 7.8294 1.07351C9.04004 1.03441 10.135 2.73808 10.6596 5.20037',
+          stroke: 'currentColor',
+          vectorEffect: 'non-scaling-stroke',
+        }),
+        h('path', {
+          d: 'M8.02457 10.6802C4.20865 10.8034 1.07294 9.5937 1.02077 7.97821C0.981678 6.76758 2.68535 5.67262 5.14763 5.14798',
+          stroke: 'currentColor',
+          vectorEffect: 'non-scaling-stroke',
+        }),
+        h('path', {
+          d: 'M10.7476 7.89535C10.8708 11.7113 9.66109 14.847 8.0456 14.8991C6.83496 14.9382 5.74 13.2346 5.21536 10.7723',
+          stroke: 'currentColor',
+          vectorEffect: 'non-scaling-stroke',
+        }),
+      );
+    }
+
+    function LoaderGlyph({ size = 13 } = {}) {
+      return h('svg', {
+        className: 'ubc-loader',
+        viewBox: '0 0 16 16',
+        width: size,
+        height: size,
+        fill: 'none',
+        strokeWidth: 1.4,
+        'aria-hidden': true,
+        focusable: 'false',
+      },
+        h('circle', {
+          cx: 8,
+          cy: 8,
+          r: 6,
+          stroke: 'currentColor',
+          opacity: 0.25,
+        }),
+        h('path', {
+          d: 'M8 2A6 6 0 0 1 14 8',
+          stroke: 'currentColor',
+        }),
+      );
+    }
+
     function errorText(reason) {
       if (reason instanceof Error && reason.message) return reason.message;
       return String(reason);
@@ -1240,11 +1373,14 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
      */
     function TopNav(props) {
       const {
-        t, useSessions, useWorkspaces, useRemoteAccess, useDocumentPortal, useDocumentViewport,
-        pickDirectory, createWorkspace, openWorkspace, openSession, placement = 'header',
+        t, useSessions, useWorkspaces, useSessionStatus, useRemoteAccess, useDocumentPortal,
+        useDocumentViewport, usePanelInfo, pickDirectory, createWorkspace, openWorkspace,
+        openSession, selectPanel, placement = 'header',
       } = props;
       const sessions = useSessions(state => state);
       const workspaces = useWorkspaces(state => state);
+      const sessionStatuses = useSessionStatus(state => state);
+      const activePanelId = usePanelInfo(info => info.activePanelId);
       const viewport = useDocumentViewport();
       const Portal = useDocumentPortal();
       const canCreateWorkspace = useRemoteAccess('workspace/create');
@@ -1572,7 +1708,10 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
         setQuery('');
         setError(null);
         focusTrigger('conversation');
-        if (sessionId !== currentId) openSession(sessionId);
+        // A global panel (automation tasks, plugins) replaces the conversation
+        // column without changing currentId, so the retained conversation must
+        // still reopen when picked from the switcher.
+        if (sessionId !== currentId || activePanelId !== null) openSession(sessionId);
       };
 
       const renderWorkspaceItems = () => {
@@ -1613,6 +1752,8 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
             const summary = byId[id];
             const title = sessionLabel(summary);
             const active = id === currentId;
+            const liveRunning = sessionStatuses.get(id)?.running;
+            const running = liveRunning === undefined ? summary?.running === true : liveRunning;
             return h('button', {
               key: id,
               type: 'button',
@@ -1625,8 +1766,13 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
               h('span', { className: 'ubc-rowMain' },
                 h('span', { className: 'ubc-rowTitle' }, title),
               ),
-              summary?.running
-                ? h('span', { className: 'ubc-rowMeta ubc-running', title: t('nav.running') }, '···')
+              running
+                ? h('span', {
+                  className: 'ubc-rowMeta ubc-running',
+                  title: t('nav.running'),
+                  role: 'img',
+                  'aria-label': t('nav.running'),
+                }, h(LoaderGlyph))
                 : null,
             );
           }),
@@ -1645,6 +1791,12 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
         : busy === 'opening'
           ? t('nav.opening')
           : t('nav.newWorkspace');
+      const openPanel = (panelId) => {
+        setMenu(null);
+        setQuery('');
+        setError(null);
+        selectPanel(panelId);
+      };
 
       return h(React.Fragment, null,
         h('div', {
@@ -1701,6 +1853,31 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
           },
             h('span', { className: 'ubc-icon' }, h(ProjectAddGlyph, { size: iconSize })),
             !compact && h('span', { className: 'ubc-buttonText' }, newWorkspaceLabel),
+          ),
+          compact && h(React.Fragment, null,
+            h('span', { className: 'ubc-divider ubc-panelDivider', 'aria-hidden': 'true' }),
+            h('button', {
+              type: 'button',
+              className: 'ubc-trigger ubc-panelButton',
+              'data-panel': 'schedules',
+              'aria-label': t('nav.automation'),
+              title: t('nav.automation'),
+              'aria-current': activePanelId === 'schedules' ? 'page' : undefined,
+              onClick: () => { openPanel('schedules'); },
+            },
+              h('span', { className: 'ubc-icon' }, h(AutomationGlyph, { size: iconSize })),
+            ),
+            h('button', {
+              type: 'button',
+              className: 'ubc-trigger ubc-panelButton',
+              'data-panel': 'plugins',
+              'aria-label': t('nav.plugins'),
+              title: t('nav.plugins'),
+              'aria-current': activePanelId === 'plugins' ? 'page' : undefined,
+              onClick: () => { openPanel('plugins'); },
+            },
+              h('span', { className: 'ubc-icon' }, h(PluginsGlyph, { size: iconSize })),
+            ),
           ),
         ),
         menu !== null && h(Portal, null,
@@ -2090,6 +2267,7 @@ html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-capt
           createWorkspace: async (path) => (await ctx.workspaces.create({ path })).workspaceId,
           openWorkspace: workspaceId => ctx.uiWorkspace.openWorkspace(workspaceId),
           openSession: (sessionId) => { ctx.uiWorkspace.openSession(sessionId); },
+          selectPanel: (panelId) => { ctx.layout.selectPanel(panelId); },
         });
         ctx.slots.inject('conversation.header.leading', () => ctx.slots.register({
           name: 'conversation.header.leading',
