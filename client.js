@@ -497,11 +497,8 @@ html body [data-conversation-content] [class*="_previewBadge"]::before {
   color: #a38caf !important;
 }
 
-/* Composer rules use the InputBar module token (JZLxKW_*, DSH 0.3.0-rc.4).
-   The card, input, placeholder and dock use stable data attributes so a DSH
-   CSS-module hash change cannot drop the border; the remaining hashes keep
-   nested attachment cards, context-meter rows and popup options in the bar
-   on their own styles. */
+/* Composer styles use stable data attributes and structural/suffix selectors,
+   never the DSH CSS-module per-build hash prefix. */
 html body [data-slot="conversation.composer.bar"] [data-composer-card] {
   gap: 4px !important;
   padding-top: 4px !important;
@@ -538,24 +535,29 @@ html body [data-slot="conversation.composer.bar"] [data-composer-placeholder] {
   color: #8fa098 !important;
   font-size: 12px !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_row"] {
+/* Anchor the remaining composer controls structurally and by the CSS-module
+   suffix instead of its per-build hash. The row follows the input scroll host;
+   the add control is the bar's only listbox button; the two composer triggers
+   are scoped to their slots. No random DSH module prefix remains below. */
+html body [data-slot="conversation.composer.bar"] [data-composer-card] > [data-input-scroll] + [class$="_row"] {
   gap: 6px !important;
   padding: 1px 6px 4px !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_tools"],
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_modes"],
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_trailing"] {
+html body [data-slot="conversation.composer.bar"] [data-composer-card] > [data-input-scroll] + [class$="_row"] > [class$="_tools"],
+html body [data-slot="conversation.composer.bar"] [data-composer-card] > [data-input-scroll] + [class$="_row"] > [class$="_tools"] > [class$="_modes"],
+html body [data-slot="conversation.composer.bar"] [data-composer-card] > [data-input-scroll] + [class$="_row"] > :is([class$="_trailing"], [class*="_trailing "]) {
   gap: 6px !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_add"],
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_primary"] {
+html body [data-slot="conversation.composer.bar"] button[aria-haspopup="listbox"],
+html body [data-slot="conversation.composer.bar"] [data-composer-card] > [data-input-scroll] + [class$="_row"] > :is([class$="_trailing"], [class*="_trailing "]) button[class$="_primary"] {
   width: 24px !important;
   height: 24px !important;
 }
 /* The 24px controls are smaller than the shipped 32px size. Clear the
    browser's default button padding before centering their glyphs, otherwise
    the narrow padding box pushes the + and arrow/square off-centre. */
-html body [data-slot="conversation.composer.bar"] :is([class~="JZLxKW_add"], [class~="JZLxKW_primary"]) {
+html body [data-slot="conversation.composer.bar"] button[aria-haspopup="listbox"],
+html body [data-slot="conversation.composer.bar"] [data-composer-card] > [data-input-scroll] + [class$="_row"] > :is([class$="_trailing"], [class*="_trailing "]) button[class$="_primary"] {
   box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -564,41 +566,36 @@ html body [data-slot="conversation.composer.bar"] :is([class~="JZLxKW_add"], [cl
   padding: 0 !important;
   line-height: 0 !important;
 }
-html body [data-slot="conversation.composer.bar"] :is([class~="JZLxKW_add"], [class~="JZLxKW_primary"]) > svg {
+html body [data-slot="conversation.composer.bar"] button[aria-haspopup="listbox"] > svg,
+html body [data-slot="conversation.composer.bar"] [data-composer-card] > [data-input-scroll] + [class$="_row"] > :is([class$="_trailing"], [class*="_trailing "]) button[class$="_primary"] > svg {
   display: block !important;
   flex: none !important;
   margin: 0 !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_add"] {
+html body [data-slot="conversation.composer.bar"] button[aria-haspopup="listbox"] {
   border: 1px solid var(--term-border-strong) !important;
   background: transparent !important;
   color: #a8b5ae !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_add"]:hover:not(:disabled) {
+html body [data-slot="conversation.composer.bar"] button[aria-haspopup="listbox"]:hover:not(:disabled) {
   border-color: #5b816d !important;
   background: rgba(155, 201, 174, 0.08) !important;
   color: #b0d8be !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_primary"] {
+html body [data-slot="conversation.composer.bar"] [data-composer-card] > [data-input-scroll] + [class$="_row"] > :is([class$="_trailing"], [class*="_trailing "]) button[class$="_primary"] {
   background: #9bc9ae !important;
   color: #111513 !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_primary"]:hover:not(:disabled) {
+html body [data-slot="conversation.composer.bar"] [data-composer-card] > [data-input-scroll] + [class$="_row"] > :is([class$="_trailing"], [class*="_trailing "]) button[class$="_primary"]:hover:not(:disabled) {
   background: #b0d8be !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_add"] svg,
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_primary"] svg {
+html body [data-slot="conversation.composer.bar"] button[aria-haspopup="listbox"] svg,
+html body [data-slot="conversation.composer.bar"] [data-composer-card] > [data-input-scroll] + [class$="_row"] > :is([class$="_trailing"], [class*="_trailing "]) button[class$="_primary"] svg {
   width: 14px !important;
   height: 14px !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_select"] {
-  height: 24px !important;
-  padding: 0 18px 0 6px !important;
-  font-size: 12px !important;
-  color: #a8b5ae !important;
-}
-html body [data-slot="conversation.composer.bar"] [class~="SJRB_q_trigger"],
-html body [data-slot="conversation.composer.bar"] [class~="htuFrW_trigger"] {
+html body [data-slot="conversation.composer.bar"] [data-slot="conversation.input.permission"] [class$="_trigger"],
+html body [data-slot="conversation.composer.bar"] [data-slot="conversation.input.model"] [class$="_trigger"] {
   height: 24px !important;
   font-size: 12px !important;
   color: #a8b5ae !important;
@@ -2124,6 +2121,41 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
           document.head.appendChild(style);
           return () => { style.remove(); };
         }, 'ui-brand-cleanup: terminal stylesheet');
+
+        // TEMP: verify structural composer selectors match the same elements as
+        // the old per-build hashes. Remove before committing.
+        ctx.effect(() => {
+          const audit = document.createElement('pre');
+          audit.id = 'ubc-selector-audit';
+          audit.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:2147483647;max-width:90vw;white-space:pre-wrap;background:#fff;color:#000;font-size:10px';
+          document.body.appendChild(audit);
+          const timer = setInterval(() => {
+            if (document.querySelector('[data-composer-card]') === null) return;
+            const base = '[data-slot="conversation.composer.bar"] ';
+            const row = base + '[data-composer-card] > [data-input-scroll] + [class$="_row"]';
+            const trailing = row + ' > :is([class$="_trailing"], [class*="_trailing "])';
+            const pairs = {
+              row: [base + '[class~="JZLxKW_row"]', row],
+              tools: [base + '[class~="JZLxKW_tools"]', row + ' > [class$="_tools"]'],
+              modes: [base + '[class~="JZLxKW_modes"]', row + ' > [class$="_tools"] > [class$="_modes"]'],
+              trailing: [base + '[class~="JZLxKW_trailing"]', trailing],
+              add: [base + '[class~="JZLxKW_add"]', base + 'button[aria-haspopup="listbox"]'],
+              primary: [base + '[class~="JZLxKW_primary"]', trailing + ' button[class$="_primary"]'],
+              permTrigger: [base + '[class~="SJRB_q_trigger"]', base + '[data-slot="conversation.input.permission"] [class$="_trigger"]'],
+              modelTrigger: [base + '[class~="htuFrW_trigger"]', base + '[data-slot="conversation.input.model"] [class$="_trigger"]'],
+              select: [base + '[class~="JZLxKW_select"]', null],
+            };
+            const out = {};
+            for (const [name, [before, after]] of Object.entries(pairs)) {
+              const count = selector => selector === null ? null : document.querySelectorAll(selector).length;
+              out[name] = [count(before), count(after)];
+            }
+            out.totalElements = document.getElementsByTagName('*').length;
+            audit.textContent = 'UBCAUDIT ' + JSON.stringify(out);
+            clearInterval(timer);
+          }, 300);
+          return () => { clearInterval(timer); audit.remove(); };
+        }, 'ui-brand-cleanup: temp selector audit');
 
         // Replace only the real text node of the preview badge and keep it in sync.
         ctx.effect(() => {

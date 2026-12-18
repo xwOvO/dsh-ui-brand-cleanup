@@ -1,6 +1,6 @@
 {
   "name": "dsh-ui-brand-cleanup",
-  "version": "1.2.17",
+  "version": "1.2.18",
   "type": "module",
   "description": "紧凑终端风格的 DeepSeek Harness 暗色主题。",
   "license": "MIT",
