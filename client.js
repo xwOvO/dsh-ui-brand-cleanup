@@ -2122,40 +2122,6 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
           return () => { style.remove(); };
         }, 'ui-brand-cleanup: terminal stylesheet');
 
-        // TEMP: verify structural composer selectors match the same elements as
-        // the old per-build hashes. Remove before committing.
-        ctx.effect(() => {
-          const audit = document.createElement('pre');
-          audit.id = 'ubc-selector-audit';
-          audit.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:2147483647;max-width:90vw;white-space:pre-wrap;background:#fff;color:#000;font-size:10px';
-          document.body.appendChild(audit);
-          const timer = setInterval(() => {
-            if (document.querySelector('[data-composer-card]') === null) return;
-            const base = '[data-slot="conversation.composer.bar"] ';
-            const row = base + '[data-composer-card] > [data-input-scroll] + [class$="_row"]';
-            const trailing = row + ' > :is([class$="_trailing"], [class*="_trailing "])';
-            const pairs = {
-              row: [base + '[class~="JZLxKW_row"]', row],
-              tools: [base + '[class~="JZLxKW_tools"]', row + ' > [class$="_tools"]'],
-              modes: [base + '[class~="JZLxKW_modes"]', row + ' > [class$="_tools"] > [class$="_modes"]'],
-              trailing: [base + '[class~="JZLxKW_trailing"]', trailing],
-              add: [base + '[class~="JZLxKW_add"]', base + 'button[aria-haspopup="listbox"]'],
-              primary: [base + '[class~="JZLxKW_primary"]', trailing + ' button[class$="_primary"]'],
-              permTrigger: [base + '[class~="SJRB_q_trigger"]', base + '[data-slot="conversation.input.permission"] [class$="_trigger"]'],
-              modelTrigger: [base + '[class~="htuFrW_trigger"]', base + '[data-slot="conversation.input.model"] [class$="_trigger"]'],
-              select: [base + '[class~="JZLxKW_select"]', null],
-            };
-            const out = {};
-            for (const [name, [before, after]] of Object.entries(pairs)) {
-              const count = selector => selector === null ? null : document.querySelectorAll(selector).length;
-              out[name] = [count(before), count(after)];
-            }
-            out.totalElements = document.getElementsByTagName('*').length;
-            audit.textContent = 'UBCAUDIT ' + JSON.stringify(out);
-            clearInterval(timer);
-          }, 300);
-          return () => { clearInterval(timer); audit.remove(); };
-        }, 'ui-brand-cleanup: temp selector audit');
 
         // Replace only the real text node of the preview badge and keep it in sync.
         ctx.effect(() => {
