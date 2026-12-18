@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/dsh-ui-brand-cleanup',
+  id: 'dsh-ui-brand-cleanup',
   factory(require) {
     const React = require('react');
     const { useEffect, useLayoutEffect, useMemo, useRef, useState } = React;

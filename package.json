@@ -1,10 +1,22 @@
 {
-  "name": "@local/dsh-ui-brand-cleanup",
-  "version": "1.2.15",
-  "private": true,
+  "name": "dsh-ui-brand-cleanup",
+  "version": "1.2.16",
   "type": "module",
   "description": "紧凑终端风格的 DeepSeek Harness 暗色主题。",
   "license": "MIT",
+  "author": "xwOvO",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "theme",
+    "terminal",
+    "ui"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xwOvO/dsh-ui-brand-cleanup.git"
@@ -14,7 +26,8 @@
     "url": "https://github.com/xwOvO/dsh-ui-brand-cleanup/issues"
   },
   "scripts": {
-    "check": "node --check index.js && node --check client.js && node scripts/check-contrast.mjs"
+    "check": "node --check index.js && node --check client.js && node scripts/check-contrast.mjs",
+    "prepublishOnly": "npm run check"
   },
   "exports": {
     ".": "./index.js",
@@ -28,7 +41,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {
