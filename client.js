@@ -549,6 +549,23 @@ html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_primary"] {
   width: 24px !important;
   height: 24px !important;
 }
+/* The 24px controls are smaller than the shipped 32px size. Clear the
+   browser's default button padding before centering their glyphs, otherwise
+   the narrow padding box pushes the + and arrow/square off-centre. */
+html body [data-slot="conversation.composer.bar"] :is([class~="GRgSLq_add"], [class~="GRgSLq_primary"]) {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+}
+html body [data-slot="conversation.composer.bar"] :is([class~="GRgSLq_add"], [class~="GRgSLq_primary"]) > svg {
+  display: block !important;
+  flex: none !important;
+  margin: 0 !important;
+}
 html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_add"] {
   border: 1px solid var(--term-border-strong) !important;
   background: transparent !important;
