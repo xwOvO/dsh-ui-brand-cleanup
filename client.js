@@ -831,9 +831,14 @@ html body .ubc-groupName {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+html body .ubc-groupRule {
+  flex: 1;
+  min-width: 8px;
+  height: 1px;
+  background: #293631;
+}
 html body .ubc-groupCount {
   flex: none;
-  margin-left: auto;
   color: #8fa098;
   font-size: 9.5px;
   letter-spacing: 0;
@@ -1739,6 +1744,7 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
         return filteredGroups.map(group => h(React.Fragment, { key: group.key },
           h('div', { className: 'ubc-group', title: group.path || undefined },
             h('span', { className: 'ubc-groupName' }, group.title),
+            h('span', { className: 'ubc-groupRule' }),
             h('span', { className: 'ubc-groupCount' }, String(group.sessions.length)),
           ),
           group.sessions.map((id) => {
