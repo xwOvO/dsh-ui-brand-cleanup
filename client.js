@@ -497,9 +497,12 @@ html body [data-conversation-content] [class*="_previewBadge"]::before {
   color: #a38caf !important;
 }
 
-/* Composer rules use the InputBar module token (GRgSLq_*) so nested attachment
-   cards, context-meter rows and popup options inside the bar keep their own styles. */
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_card"] {
+/* Composer rules use the InputBar module token (JZLxKW_*, DSH 0.3.0-rc.4).
+   The card, input, placeholder and dock use stable data attributes so a DSH
+   CSS-module hash change cannot drop the border; the remaining hashes keep
+   nested attachment cards, context-meter rows and popup options in the bar
+   on their own styles. */
+html body [data-slot="conversation.composer.bar"] [data-composer-card] {
   gap: 4px !important;
   padding-top: 4px !important;
   border: 1px solid var(--term-border-strong) !important;
@@ -507,10 +510,10 @@ html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_card"] {
   box-shadow: none !important;
   transition: border-color 120ms ease;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_card"]:focus-within {
+html body [data-slot="conversation.composer.bar"] [data-composer-card]:focus-within {
   border-color: var(--term-accent) !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_card"]::before {
+html body [data-slot="conversation.composer.bar"] [data-composer-card]::before {
   content: ">";
   position: absolute;
   top: 7px;
@@ -522,37 +525,37 @@ html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_card"]::before
   font-weight: 700;
   pointer-events: none;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_cardWorkspaceTrigger"]::after {
+html body [data-slot="conversation.composer.bar"] [data-composer-card]:has([data-placeholder][aria-haspopup="menu"])::after {
   border-color: var(--term-border-strong) !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_input"] {
+html body [data-slot="conversation.composer.bar"] [data-input-scroll] [data-placeholder] {
   padding: 4px 8px 0 26px !important;
   color: #d7dfda !important;
   caret-color: #9bc9ae !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_placeholder"] {
+html body [data-slot="conversation.composer.bar"] [data-composer-placeholder] {
   inset: 4px 8px auto 26px !important;
   color: #8fa098 !important;
   font-size: 12px !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_row"] {
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_row"] {
   gap: 6px !important;
   padding: 1px 6px 4px !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_tools"],
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_modes"],
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_trailing"] {
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_tools"],
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_modes"],
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_trailing"] {
   gap: 6px !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_add"],
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_primary"] {
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_add"],
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_primary"] {
   width: 24px !important;
   height: 24px !important;
 }
 /* The 24px controls are smaller than the shipped 32px size. Clear the
    browser's default button padding before centering their glyphs, otherwise
    the narrow padding box pushes the + and arrow/square off-centre. */
-html body [data-slot="conversation.composer.bar"] :is([class~="GRgSLq_add"], [class~="GRgSLq_primary"]) {
+html body [data-slot="conversation.composer.bar"] :is([class~="JZLxKW_add"], [class~="JZLxKW_primary"]) {
   box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -561,46 +564,46 @@ html body [data-slot="conversation.composer.bar"] :is([class~="GRgSLq_add"], [cl
   padding: 0 !important;
   line-height: 0 !important;
 }
-html body [data-slot="conversation.composer.bar"] :is([class~="GRgSLq_add"], [class~="GRgSLq_primary"]) > svg {
+html body [data-slot="conversation.composer.bar"] :is([class~="JZLxKW_add"], [class~="JZLxKW_primary"]) > svg {
   display: block !important;
   flex: none !important;
   margin: 0 !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_add"] {
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_add"] {
   border: 1px solid var(--term-border-strong) !important;
   background: transparent !important;
   color: #a8b5ae !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_add"]:hover:not(:disabled) {
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_add"]:hover:not(:disabled) {
   border-color: #5b816d !important;
   background: rgba(155, 201, 174, 0.08) !important;
   color: #b0d8be !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_primary"] {
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_primary"] {
   background: #9bc9ae !important;
   color: #111513 !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_primary"]:hover:not(:disabled) {
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_primary"]:hover:not(:disabled) {
   background: #b0d8be !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_add"] svg,
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_primary"] svg {
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_add"] svg,
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_primary"] svg {
   width: 14px !important;
   height: 14px !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_select"] {
+html body [data-slot="conversation.composer.bar"] [class~="JZLxKW_select"] {
   height: 24px !important;
   padding: 0 18px 0 6px !important;
   font-size: 12px !important;
   color: #a8b5ae !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="_9r0rkG_trigger"],
-html body [data-slot="conversation.composer.bar"] [class~="_86kJGG_trigger"] {
+html body [data-slot="conversation.composer.bar"] [class~="SJRB_q_trigger"],
+html body [data-slot="conversation.composer.bar"] [class~="htuFrW_trigger"] {
   height: 24px !important;
   font-size: 12px !important;
   color: #a8b5ae !important;
 }
-html body [data-slot="conversation.composer.bar"] [class~="GRgSLq_dock"] {
+html body [data-slot="conversation.composer.bar"] [data-composer-dock] {
   font-size: 10px !important;
   color: #8fa098 !important;
 }
