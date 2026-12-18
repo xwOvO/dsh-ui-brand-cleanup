@@ -1,6 +1,6 @@
 {
   "name": "dsh-ui-brand-cleanup",
-  "version": "1.2.18",
+  "version": "1.2.19",
   "type": "module",
   "description": "紧凑终端风格的 DeepSeek Harness 暗色主题。",
   "license": "MIT",
@@ -41,6 +41,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
+    "preview.webp",
     "README.md",
     "LICENSE"
   ],
