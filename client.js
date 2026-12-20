@@ -180,6 +180,15 @@ html body {
   --dsw-specific-menu: #151c19 !important;
   --dsw-specific-selector: #1b2521 !important;
   --dsw-specific-sidebar-fill: #111513 !important;
+  /* DSH 0.3.0-rc.4's macOS sidebar lets the system vibrancy material show
+     through a translucent tint. The terminal theme stays dark even when the
+     OS (and the selected DSH appearance) is light, so cover that material
+     with an opaque sidebar fill and drop the blue/violet washes. */
+  --dsw-specific-sidebar-tint: var(--dsw-specific-sidebar-fill) !important;
+  --dsw-specific-sidebar-wash-top: transparent !important;
+  --dsw-specific-sidebar-wash-top-clear: transparent !important;
+  --dsw-specific-sidebar-wash-bottom: transparent !important;
+  --dsw-specific-sidebar-wash-bottom-clear: transparent !important;
   --dsw-specific-sidebar-nav-item-active-accent: rgba(155, 201, 174, 0.16) !important;
   --dsw-specific-sidebar-nav-item-active: rgba(155, 201, 174, 0.10) !important;
   --dsw-specific-tip: #1b2521 !important;
