@@ -933,6 +933,25 @@ html body .ubc-rowMeta {
   white-space: nowrap;
 }
 html body .ubc-row[data-active="true"] .ubc-rowMeta { color: #9caaa3; }
+html body .ubc-more {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px 9px 4px 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #8fa098;
+  font-family: var(--term-mono) !important;
+  font-size: 10.5px !important;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+html body .ubc-more:hover {
+  background: rgba(155, 201, 174, 0.08);
+  color: #b0d8be;
+}
 html body .ubc-running {
   display: inline-flex;
   flex: none;
@@ -1153,6 +1172,8 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
       'nav.workspaceCount': '{count} 个工作区',
       'nav.conversationCount': '{count} 个对话',
       'nav.sessionCount': '{count} 个对话',
+      'nav.expandConversations': '展开其余 {count} 个对话',
+      'nav.collapseConversations': '收起',
       'nav.running': '正在运行',
       'nav.automation': '自动化任务',
       'nav.plugins': '插件',
@@ -1181,6 +1202,8 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
       'nav.workspaceCount': '{count} workspaces',
       'nav.conversationCount': '{count} conversations',
       'nav.sessionCount': '{count} chats',
+      'nav.expandConversations': 'Show {count} more conversations',
+      'nav.collapseConversations': 'Show less',
       'nav.running': 'Running',
       'nav.automation': 'Automation tasks',
       'nav.plugins': 'Plugins',
@@ -1392,6 +1415,13 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
       return summary?.displayTitle || summary?.title || summary?.id || '';
     }
 
+    // Mirror the expanded sidebar's per-Workspace conversation watermark:
+    // show five non-blank chats by default and let the list's button reveal
+    // the rest in five-row steps. Attention-bearing chats may raise the
+    // default watermark automatically, just as they do in the sidebar.
+    const CONVERSATION_WATERMARK_BASE = 5;
+    const CONVERSATION_WATERMARK_AUTO_MAX = 50;
+
     /**
      * Top-bar navigation that does not depend on the sidebar:
      * workspace switcher, conversation switcher, and the new-workspace action.
@@ -1415,6 +1445,7 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
       const [busy, setBusy] = useState(null);
       const [error, setError] = useState(null);
       const [position, setPosition] = useState({ top: 0, left: 8, width: 300, maxHeight: 360 });
+      const [raisedConversations, setRaisedConversations] = useState({});
       const workspaceButtonRef = useRef(null);
       const conversationButtonRef = useRef(null);
       const newWorkspaceButtonRef = useRef(null);
@@ -1526,6 +1557,35 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
         return result;
       }, [conversationGroups, query, byId]);
 
+      const conversationBaselines = useMemo(() => {
+        const baselines = new Map();
+        for (const group of conversationGroups) {
+          let required = 0;
+          let index = 0;
+          for (const id of group.sessions) {
+            index += 1;
+            if (index > CONVERSATION_WATERMARK_AUTO_MAX) break;
+            const summary = byId[id];
+            const status = sessionStatuses.get(id);
+            const pending = status?.pendingInteraction;
+            const catalog = sessions.projectionsBySession?.[id]?.values?.subagentCatalog;
+            const runningChild = Array.isArray(catalog) && catalog.some((child) => {
+              const childState = sessionStatuses.get(child.id);
+              return (childState?.running ?? byId[child.id]?.running) === true;
+            });
+            const attention = (status?.running ?? summary?.running) === true
+              || runningChild
+              || (pending !== undefined
+                && (pending.kind === 'approval' || pending.kind === 'plan-review' || pending.kind === 'question'))
+              || status?.completionUnread === true
+              || id === currentId;
+            if (attention) required = index;
+          }
+          baselines.set(group.key, Math.max(CONVERSATION_WATERMARK_BASE, required));
+        }
+        return baselines;
+      }, [conversationGroups, sessionStatuses, byId, currentId, sessions.projectionsBySession]);
+
       const workspaceLoading = workspaces.phase !== 'ready' && workspaces.state !== 'error';
       const workspaceFailed = workspaces.phase !== 'ready' && workspaces.state === 'error';
       const conversationLoading = sessions.phase !== 'ready';
@@ -1629,6 +1689,11 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
           (searchRef.current || popRef.current)?.focus();
         });
         return () => cancelAnimationFrame(frame);
+      }, [menu]);
+
+      useEffect(() => {
+        if (menu !== null) return;
+        setRaisedConversations(previous => (Object.keys(previous).length === 0 ? previous : {}));
       }, [menu]);
 
       useEffect(() => {
@@ -1767,13 +1832,21 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
         if (conversationLoading || workspaceLoading) return h('div', { className: 'ubc-empty' }, t('nav.loading'));
         if (totalConversations === 0) return h('div', { className: 'ubc-empty' }, t('nav.emptyConversations'));
         if (filteredGroups.length === 0) return h('div', { className: 'ubc-empty' }, t('nav.noResults'));
-        return filteredGroups.map(group => h(React.Fragment, { key: group.key },
-          h('div', { className: 'ubc-group', title: group.path || undefined },
-            h('span', { className: 'ubc-groupName' }, group.title),
-            h('span', { className: 'ubc-groupRule' }),
-            h('span', { className: 'ubc-groupCount' }, String(group.sessions.length)),
-          ),
-          group.sessions.map((id) => {
+        const searching = query.trim() !== '';
+        return filteredGroups.map((group) => {
+          const baseline = conversationBaselines.get(group.key) ?? CONVERSATION_WATERMARK_BASE;
+          const watermark = Math.max(baseline, raisedConversations[group.key] ?? 0);
+          const visibleIds = searching ? group.sessions : group.sessions.slice(0, watermark);
+          const hiddenCount = group.sessions.length - visibleIds.length;
+          const expanded = hiddenCount === 0;
+          const showOverflow = !searching && group.sessions.length > baseline;
+          return h(React.Fragment, { key: group.key },
+            h('div', { className: 'ubc-group', title: group.path || undefined },
+              h('span', { className: 'ubc-groupName' }, group.title),
+              h('span', { className: 'ubc-groupRule' }),
+              h('span', { className: 'ubc-groupCount' }, String(group.sessions.length)),
+            ),
+            visibleIds.map((id) => {
             const summary = byId[id];
             const title = sessionLabel(summary);
             const active = id === currentId;
@@ -1801,7 +1874,28 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
                 : null,
             );
           }),
-        ));
+            showOverflow && h('button', {
+              type: 'button',
+              className: 'ubc-more',
+              'aria-expanded': expanded ? 'true' : 'false',
+              onClick: () => {
+                if (expanded) {
+                  setRaisedConversations((previous) => {
+                    if (!(group.key in previous)) return previous;
+                    const next = { ...previous };
+                    delete next[group.key];
+                    return next;
+                  });
+                  return;
+                }
+                setRaisedConversations(previous => ({
+                  ...previous,
+                  [group.key]: hiddenCount <= CONVERSATION_WATERMARK_BASE ? Infinity : watermark + CONVERSATION_WATERMARK_BASE,
+                }));
+              },
+            }, expanded ? t('nav.collapseConversations') : t('nav.expandConversations', { count: hiddenCount })),
+          );
+        });
       };
 
       const activeWorkspaceTitle = activeWorkspace
