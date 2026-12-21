@@ -952,6 +952,34 @@ html body .ubc-more:hover {
   background: rgba(155, 201, 174, 0.08);
   color: #b0d8be;
 }
+html body .ubc-branch {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 240px;
+  height: 28px;
+  padding: 0 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+html body .ubc-branchIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--term-accent-dim);
+}
+html body .ubc-branchName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 html body .ubc-running {
   display: inline-flex;
   flex: none;
@@ -1174,6 +1202,7 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
       'nav.sessionCount': '{count} 个对话',
       'nav.expandConversations': '展开其余 {count} 个对话',
       'nav.collapseConversations': '收起',
+      'nav.gitBranch': '当前 Git 分支',
       'nav.running': '正在运行',
       'nav.automation': '自动化任务',
       'nav.plugins': '插件',
@@ -1204,6 +1233,7 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
       'nav.sessionCount': '{count} chats',
       'nav.expandConversations': 'Show {count} more conversations',
       'nav.collapseConversations': 'Show less',
+      'nav.gitBranch': 'Current Git branch',
       'nav.running': 'Running',
       'nav.automation': 'Automation tasks',
       'nav.plugins': 'Plugins',
@@ -2053,6 +2083,107 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
       return h(TopNav, { ...props, placement: 'caption' });
     }
 
+    const GIT_BRANCH_ROUTE = 'ui-brand-cleanup/git-branch';
+    const GIT_BRANCH_REFRESH_MS = 15000;
+
+    function GitBranchGlyph() {
+      return h('svg', {
+        viewBox: '0 0 24 24',
+        width: 14,
+        height: 14,
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.7,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': true,
+        focusable: 'false',
+      },
+        h('path', { d: 'M6 3v12' }),
+        h('circle', { cx: 18, cy: 6, r: 3 }),
+        h('circle', { cx: 6, cy: 18, r: 3 }),
+        h('circle', { cx: 18, cy: 18, r: 3 }),
+        h('path', { d: 'M18 9a9 9 0 0 1-9 9' }),
+      );
+    }
+
+    /**
+     * Passive Git branch label beside the composer modes. It reads the current
+     * session directory (including the workingDirectory projection after a
+     * worktree move), then asks the Host for the branch. The span is not a
+     * button: its text stays selectable and its mousedown never reaches the
+     * composer handler that redirects a click back to the editor.
+     */
+    function GitBranchChip(props) {
+      const { sessionId, useSessions, t } = props;
+      const cwd = useSessions((state) => {
+        if (sessionId === undefined) return undefined;
+        const live = state.projectionsBySession?.[sessionId]?.values?.workingDirectory;
+        if (typeof live === 'string' && live !== '') return live;
+        const listed = state.byId[sessionId]?.projectionValues?.workingDirectory;
+        if (typeof listed === 'string' && listed !== '') return listed;
+        const header = state.byId[sessionId]?.cwd;
+        return typeof header === 'string' ? header : undefined;
+      });
+      const [branch, setBranch] = useState(null);
+
+      useEffect(() => {
+        if (typeof cwd !== 'string' || cwd === '') {
+          setBranch(null);
+          return undefined;
+        }
+        let stopped = false;
+        let controller = null;
+        let latestRequest = 0;
+        const read = () => {
+          controller?.abort();
+          controller = typeof AbortController === 'function' ? new AbortController() : null;
+          const request = ++latestRequest;
+          const url = GIT_BRANCH_ROUTE + '?cwd=' + encodeURIComponent(cwd);
+          fetch(url, {
+            headers: { accept: 'application/json' },
+            credentials: 'same-origin',
+            ...(controller === null ? {} : { signal: controller.signal }),
+          }).then((response) => (response.ok ? response.json() : null))
+            .then((payload) => {
+              if (stopped || request !== latestRequest) return;
+              setBranch(payload !== null && typeof payload?.branch === 'string' && payload.branch !== ''
+                ? payload.branch
+                : null);
+            })
+            .catch(() => {
+              if (!stopped && request === latestRequest) setBranch(null);
+            });
+        };
+        setBranch(null);
+        read();
+        const timer = setInterval(() => {
+          if (document.visibilityState !== 'hidden') read();
+        }, GIT_BRANCH_REFRESH_MS);
+        const onFocus = () => {
+          if (document.visibilityState !== 'hidden') read();
+        };
+        window.addEventListener('focus', onFocus);
+        return () => {
+          stopped = true;
+          clearInterval(timer);
+          window.removeEventListener('focus', onFocus);
+          controller?.abort();
+        };
+      }, [cwd]);
+
+      if (branch === null) return null;
+      return h('span', {
+        className: 'ubc-branch',
+        title: t('nav.gitBranch'),
+        'aria-label': t('nav.gitBranch') + ': ' + branch,
+        onMouseDown: (event) => event.stopPropagation(),
+      },
+        h('span', { className: 'ubc-branchIcon', 'aria-hidden': true }, h(GitBranchGlyph)),
+        h('span', { className: 'ubc-branchName' }, branch),
+      );
+    }
+
     // Running indicator: show a compact terminal "Working <duration>" label
     // while keeping the shipped icon and animation untouched.
     const WORKING_PREFIX = 'Working ';
@@ -2401,6 +2532,12 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-panelButton[aria-current="page"
           locale: NAV_NS,
           inject: navInjected,
         }, CaptionNav));
+        ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
+          name: 'conversation.input.left',
+          id: 'ui-brand-cleanup-git-branch',
+          order: 10,
+          locale: NAV_NS,
+        }, GitBranchChip));
       },
     };
   },
