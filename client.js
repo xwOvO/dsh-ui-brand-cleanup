@@ -1039,6 +1039,14 @@ html body .ubc-errorMark {
    would otherwise stack after our nav and squeeze the title out). The
    header's inline padding already supplies 12px of that distance; removing
    the bar's trailing divider and padding return the room that offset costs. */
+/* DSH 0.4.1 moved conversation.header.leading into its own header grid column
+   and resets --dsh-frame-leading-clearance on that column, so the frame's
+   published clearance no longer reaches our nav. Restore inheritance on the
+   stable data-conversation-header-leading seat so the margin below follows
+   the frame's 160px band (84px in fullscreen) again. */
+html[data-platform="darwin"] body [data-conversation-header-leading] {
+  --dsh-frame-leading-clearance: inherit;
+}
 html[data-platform="darwin"] body .ubc-headerBar {
   margin-left: max(0px, calc(var(--dsh-frame-leading-clearance, 0px) - 12px));
   padding-right: 0;
