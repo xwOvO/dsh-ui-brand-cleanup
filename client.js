@@ -1165,6 +1165,15 @@ html[data-windows-titlebar] .ubc-captionBar .ubc-icon {
 html[data-windows-titlebar]:not(:has([data-sidebar-collapsed='true'])) .ubc-captionBar {
   display: none !important;
 }
+/* DSH 0.4.1 assigns --dsh-windows-menu-start directly on the native menu
+   host while the Windows sidebar column is collapsed
+   (html[data-windows-sidebar-collapsed] [data-windows-menu]); that local
+   84px value shadows the root value measured from our caption bar. Give
+   the host its start back from the root so the native menu stays after
+   our controls instead of overlapping them. */
+html[data-windows-titlebar][data-windows-sidebar-collapsed] [data-windows-menu] {
+  --dsh-windows-menu-start: inherit;
+}
 
 /* The two global panel shortcuts appended to the compact top bar. */
 html body .ubc-panelButton[aria-current="page"] {
